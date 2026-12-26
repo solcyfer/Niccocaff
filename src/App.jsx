@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import Smoke from "./Smoke.jsx";
 import CoffeeTable from "./CoffeeTable.jsx";
 
 const styles = `
@@ -49,21 +50,7 @@ const styles = `
   .page { display: none; }
   .page.active { display: block; animation: fadeIn 0.5s ease forwards; }
 
-  #rain-canvas, #red-canvas {
-    position: fixed; inset: 0;
-    pointer-events: none;
-    z-index: 1;
-  }
-  #red-canvas { display: none; }
-  body.demon-mode #rain-canvas { display: none; }
-  body.demon-mode #red-canvas  { display: block; }
-
-  #thunder {
-    position: fixed; inset: 0;
-    background: rgba(255,214,165,0.05);
-    pointer-events: none; z-index: 2;
-    opacity: 0; transition: opacity 0.1s;
-  }
+  #smoke-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
   #clock {
     position: fixed; bottom: 20px; right: 24px; z-index: 200;
@@ -269,163 +256,6 @@ const styles = `
   body.demon-mode #red-sky-overlay { display: block; }
 `;
 
-/* ────── RAIN CANVAS COMPONENTS ────── */
-const BlueRain = () => {
-  const canvasRef = useRef(null);
-  const dropsRef = useRef([]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    let animFrame;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    // create drops
-    const count = 60;
-    const newDrops = [];
-    for (let i = 0; i < count; i++) {
-      newDrops.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        len: 20 + Math.random() * 30,
-        speed: 8 + Math.random() * 8,
-        alpha: 0.07 + Math.random() * 0.16,
-      });
-    }
-    dropsRef.current = newDrops;
-
-    const ang = (7 * Math.PI) / 180;
-    const dx = Math.sin(ang);
-    const dy = Math.cos(ang);
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      dropsRef.current.forEach((d) => {
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x + dx * d.len, d.y + dy * d.len);
-        ctx.strokeStyle = "#c89466";
-        ctx.globalAlpha = d.alpha;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        d.x += dx * d.speed * 0.25;
-        d.y += dy * d.speed * 0.5;
-        if (d.y > canvas.height + 60) {
-          d.y = -60;
-          d.x = Math.random() * canvas.width;
-        }
-        if (d.x > canvas.width + 60) {
-          d.x = -60;
-        }
-      });
-      ctx.globalAlpha = 1;
-      animFrame = requestAnimationFrame(draw);
-    };
-
-    draw();
-
-    return () => {
-      cancelAnimationFrame(animFrame);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
-
-  return <canvas id="rain-canvas" ref={canvasRef} />;
-};
-
-const RedRain = () => {
-  const canvasRef = useRef(null);
-  const dropsRef = useRef([]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    let animFrame;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const count = 80;
-    const newDrops = [];
-    for (let i = 0; i < count; i++) {
-      newDrops.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        len: 15 + Math.random() * 25,
-        speed: 6 + Math.random() * 10,
-        alpha: 0.1 + Math.random() * 0.25,
-      });
-    }
-    dropsRef.current = newDrops;
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      dropsRef.current.forEach((d) => {
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x + 0.3 * d.len, d.y + d.len);
-        ctx.strokeStyle = "#8b2020";
-        ctx.globalAlpha = d.alpha;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        d.y += d.speed * 0.5;
-        d.x += 0.4;
-        if (d.y > canvas.height + 40) {
-          d.y = -40;
-          d.x = Math.random() * canvas.width;
-        }
-      });
-      ctx.globalAlpha = 1;
-      animFrame = requestAnimationFrame(draw);
-    };
-
-    draw();
-
-    return () => {
-      cancelAnimationFrame(animFrame);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
-
-  return <canvas id="red-canvas" ref={canvasRef} />;
-};
-
-/* ────── THUNDER EFFECT ────── */
-const Thunder = () => {
-  const overlayRef = useRef(null);
-
-  useEffect(() => {
-    const el = overlayRef.current;
-    let timeoutId;
-
-    const flash = () => {
-      timeoutId = setTimeout(() => {
-        el.style.opacity = "1";
-        setTimeout(() => {
-          el.style.opacity = "0";
-          flash();
-        }, 120);
-      }, 8000 + Math.random() * 20000);
-    };
-    flash();
-
-    return () => clearTimeout(timeoutId);
-  }, []);
-
-  return <div id="thunder" ref={overlayRef} />;
-};
-
 /* ────── CLOCK ────── */
 const Clock = () => {
   const [timeStr, setTimeStr] = useState("");
@@ -506,7 +336,7 @@ export default function App() {
             </div>
             <div className="vline" />
             <p className="tagline">Builder.&nbsp;&nbsp;Writer.&nbsp;&nbsp;Dreamer.</p>
-            <p className="since">Documenting life, code, coffee and rain since 2021.</p>
+            <p className="since">Life and code, over coffee and smoke.</p>
             <button className="btn-storm" onClick={() => navigate("storm-log")}>
               Open the Bill
             </button>
@@ -518,16 +348,16 @@ export default function App() {
         return (
           <div className="section" style={{ maxWidth: 680 }}>
             <p className="eyebrow">BILL OF NICCOCAFF</p>
-            <h1>A Chronicle of Storms</h1>
-            <p className="subtitle">Every year a season. Every season a lesson.</p>
+            <h1>Every Cup, Every Ember</h1>
+            <p className="subtitle">Every year a roast. Every roast a lesson.</p>
             <div className="timeline">
               {[
-                [2021, "Age 13", "First Drops", "Started with block Python at 13. Drag-and-drop logic before syntax. Watched tutorials until midnight. That age when most kids were worried about school — I was learning to speak in code. Those first lines felt like discovering a secret language only I understood."],
-                [2022, "Age 14", "The Kitchen Storm", "Built a table-to-kitchen ordering app using MIT App Inventor for a local cafe. No backend. Just logic and hope. Took it to a hackathon and placed 5th globally against builders twice my age. That same year, started HTML, CSS, and JavaScript. Three new languages before I turned 15. The rain was teaching me faster than time."],
-                [2023, "Age 15", "First Light", "Made my first real website. People used it. Then came the certification — youngest app developer recognized by Whitehat at 15. A title. A badge. But mostly, the moment you realize you're not a kid who codes anymore. You're a coder who happens to be a kid."],
-                [2024, "Age 16", "The Monsoon", "Sold my first website for ₹40,000. Held those rupees like rain in my hands. That's when I understood — you don't become a professional at some arbitrary age. You become one when someone believes in your work enough to pay for it. Completed my 2-year HTML course that same year. The world was starting to hear my code."],
-                [2025, "Age 17", "Beyond Code", "Built a Minecraft injector — skins, capes, DLL modifications. Learned that building extends beyond web and apps. Code lives in browsers, in games, in worlds. The monsoon taught me that rain doesn't just water projects. It waters imagination."],
-                [2026, "Age 18", "The Eye of the Storm", "Started React. Building the next chapter. Standing here now, watching the rain, knowing that the best things are built during the storm. From 13 to 18 — five years of drops. And the monsoon is far from over."],
+                [2021, "Age 13", "First Sip", "Started with block Python at 13. Drag-and-drop logic before syntax. Watched tutorials until midnight. That age when most kids were worried about school — I was learning to speak in code. Those first lines felt like discovering a secret language only I understood."],
+                [2022, "Age 14", "The Kitchen Roast", "Built a table-to-kitchen ordering app using MIT App Inventor for a local cafe. No backend. Just logic and hope. Took it to a hackathon and placed 5th globally against builders twice my age. That same year, started HTML, CSS, and JavaScript. Three new languages before I turned 15. The rain was teaching me faster than time."],
+                [2023, "Age 15", "First Brew", "Made my first real website. People used it. Then came the certification — youngest app developer recognized by Whitehat at 15. A title. A badge. But mostly, the moment you realize you're not a kid who codes anymore. You're a coder who happens to be a kid."],
+                [2024, "Age 16", "The Dark Roast", "Sold my first website for ₹40,000. Held those rupees like rain in my hands. That's when I understood — you don't become a professional at some arbitrary age. You become one when someone believes in your work enough to pay for it. Completed my 2-year HTML course that same year. The world was starting to hear my code."],
+                [2025, "Age 17", "A New Blend", "Built a Minecraft injector — skins, capes, DLL modifications. Learned that building extends beyond web and apps. Code lives in browsers, in games, in worlds. The monsoon taught me that rain doesn't just water projects. It waters imagination."],
+                [2026, "Age 18", "The Slow Burn", "Started React. Building the next chapter. Standing here now, watching the rain, knowing that the best things are built during the storm. From 13 to 18 — five years of drops. And the monsoon is far from over."],
               ].map(([year, age, title, body], i, arr) => (
                 <div className="tl-entry" key={year} style={i === arr.length - 1 ? { paddingBottom: 0 } : {}}>
                   <div className="tl-dot" />
@@ -547,26 +377,26 @@ export default function App() {
         return (
           <div className="section" style={{ maxWidth: 680 }}>
             <p className="eyebrow">NAPKIN NOTES</p>
-            <h1>Thoughts Whispered to the Storm</h1>
+            <h1>Thoughts Written in Smoke</h1>
             <p className="subtitle">Poems. Midnight ideas. Journal entries.</p>
             <div className="note-entry">
               <p className="note-date">September '24</p>
-              <h3 className="note-title">What Rs. 40,000 Meant at 16</h3>
+              <h3 className="note-title">₹40,000, Black, No Sugar</h3>
               <p className="note-body">A client paid me forty thousand rupees for code I wrote at 16. I was still in school. Still figuring out who I was. But suddenly someone believed in my code enough to pay for it. It's not about the money. It's about the moment your thoughts are worth currency.</p>
             </div>
             <div className="note-entry">
               <p className="note-date">Nov 2024</p>
-              <h3 className="note-title">The Age Question</h3>
+              <h3 className="note-title">Too Young for Espresso</h3>
               <p className="note-body">People ask me 'How did you start so young?' Like 13 was early. Like the fact that I was a kid makes my code less real. But that's the thing — at 13, I didn't know I was supposed to wait. Didn't know coding was 'for later.' I just wanted to build. The rain doesn't ask your age. It just falls.</p>
             </div>
             <div className="note-entry">
               <p className="note-date">June '26</p>
-              <h3 className="note-title">From Blocks to React</h3>
+              <h3 className="note-title">From Instant to Espresso</h3>
               <p className="note-body">Started with drag-and-drop blocks in Python at 13. Now chasing hooks and state at 18. Five years isn't much, but I've lived through five different frameworks, five different versions of myself as a builder. Each language a new dialect of the same dream. Block Python was the first raindrop. React is the monsoon.</p>
             </div>
             <div className="note-entry" style={{ borderBottom: "none" }}>
               <p className="note-date">June '26</p>
-              <h3 className="note-title">A Letter to 13-Year-Old Me</h3>
+              <h3 className="note-title">A Napkin Letter to 13-Year-Old Me</h3>
               <p className="note-body">Dear 13-year-old Sid: You're about to start learning block Python. You'll spend 5 years building websites, apps, injectors, and worlds. You'll win hackathons. You'll sell code. You'll be certified the youngest, and it will feel amazing and suffocating at the same time. But the most important thing: building isn't about age. It's about passion. The rain doesn't wait for you to grow up. Welcome to the monsoon.</p>
             </div>
           </div>
@@ -576,7 +406,7 @@ export default function App() {
         return (
           <div className="section">
             <p className="eyebrow">FRESH BREWS</p>
-            <h1>Things Built During The Rain</h1>
+            <h1>Things Brewed After Midnight</h1>
             <p className="subtitle">Projects that started as ideas and became real.</p>
             {[
               { name: "Kitchen Ordering System", year: "2022", badge: "5th Global Hackathon", why: "A local cafe needed a way to take orders from tables. No backend, just logic. Built table routing and kitchen display. Then took it to a global hackathon against developers twice my age.", tags: ["MIT App Inventor", "Mobile", "Logic Flow"] },
@@ -662,14 +492,14 @@ export default function App() {
         return (
           <div className="section" style={{ maxWidth: 680 }}>
             <p className="eyebrow">DOUBLE SHOTS</p>
-            <h1>Rare Moments</h1>
-            <p className="subtitle">When the storm itself seemed to celebrate.</p>
-            <div className="strike-row"><span className="bolt">⚡</span><div><div className="strike-title">5th Global Hackathon Rank</div><div className="strike-desc">2022 · Age 14 · Kitchen Ordering App — against developers twice my age</div></div></div>
-            <div className="strike-row"><span className="bolt">⚡</span><div><div className="strike-title">Youngest App Developer Certified</div><div className="strike-desc">2023 · Age 15 · Official recognition by Whitehat Junior</div></div></div>
-            <div className="strike-row"><span className="bolt">⚡</span><div><div className="strike-title">Completed 2-Year HTML Mastery</div><div className="strike-desc">2024 · Age 16 · Two years of patient building, done</div></div></div>
-            <div className="strike-row"><span className="bolt">⚡</span><div><div className="strike-title">First Website Sold for ₹40,000</div><div className="strike-desc">2024 · Age 16 · First time code became currency</div></div></div>
-            <div className="strike-row"><span className="bolt">⚡</span><div><div className="strike-title">Built Beyond the Web</div><div className="strike-desc">2025 · Age 17 · Minecraft injector — skins, capes, DLL</div></div></div>
-            <div className="strike-row" style={{ borderBottom: "none" }}><span className="bolt">⚡</span><div><div className="strike-title">Started React</div><div className="strike-desc">2026 · Age 18 · The next storm begins</div></div></div>
+            <h1>Strongest Pours</h1>
+            <p className="subtitle">When the coffee hit just right.</p>
+            <div className="strike-row"><span className="bolt">☕</span><div><div className="strike-title">5th Global Hackathon Rank</div><div className="strike-desc">2022 · Age 14 · Kitchen Ordering App — against developers twice my age</div></div></div>
+            <div className="strike-row"><span className="bolt">☕</span><div><div className="strike-title">Youngest App Developer Certified</div><div className="strike-desc">2023 · Age 15 · Official recognition by Whitehat Junior</div></div></div>
+            <div className="strike-row"><span className="bolt">☕</span><div><div className="strike-title">Completed 2-Year HTML Mastery</div><div className="strike-desc">2024 · Age 16 · Two years of patient building, done</div></div></div>
+            <div className="strike-row"><span className="bolt">☕</span><div><div className="strike-title">First Website Sold for ₹40,000</div><div className="strike-desc">2024 · Age 16 · First time code became currency</div></div></div>
+            <div className="strike-row"><span className="bolt">☕</span><div><div className="strike-title">Built Beyond the Web</div><div className="strike-desc">2025 · Age 17 · Minecraft injector — skins, capes, DLL</div></div></div>
+            <div className="strike-row" style={{ borderBottom: "none" }}><span className="bolt">☕</span><div><div className="strike-title">Started React</div><div className="strike-desc">2026 · Age 18 · The next storm begins</div></div></div>
           </div>
         );
 
@@ -677,19 +507,19 @@ export default function App() {
         return (
           <div className="section center" style={{ maxWidth: 540 }}>
             <p className="eyebrow">LEAVE A NOTE</p>
-            <h1>Drop a Message Into the Storm</h1>
+            <h1>Leave It by the Ashtray</h1>
             <p className="subtitle" style={{ marginBottom: 48 }}>I'll find it.</p>
             <div className="letter-box" style={{ width: "100%" }}>
               <div className="letter-icon">✉️</div>
               <p className="letter-email">solcyfer@gmail.com</p>
-              <p className="letter-connect">Or find me across the storm:</p>
+              <p className="letter-connect">Or find me through the smoke:</p>
               <div className="social-links">
                 <a href="https://github.com/solcyfer" className="social-link">GitHub</a>
                 <a href="https://open.spotify.com/user/zplwii7mzh7ml9pq66bxp4u5t?si=a8a21d7ca1a0450e" className="social-link">Spotify</a>
                 <a href="https://pinterest.com/Koigarame/" className="social-link">Pinterest</a>
               </div>
             </div>
-            <p className="rain-time">Response time: depends on how hard it's raining. ☔</p>
+            <p className="rain-time">Response time: about one coffee and one smoke. ☕</p>
           </div>
         );
 
@@ -738,10 +568,8 @@ export default function App() {
   return (
     <>
       <style>{styles}</style>
-      <BlueRain />
-      <RedRain />
+      <Smoke tint={demonMode ? "170,45,35" : "214,196,176"} />
       <div id="red-sky-overlay" />
-      <Thunder />
       <Clock />
 
       <nav>
@@ -808,7 +636,7 @@ export default function App() {
 
       <footer>
         <p className="footer-text">
-          Built during monsoon season. © 2026 niccocaff. All storms preserved.
+          Brewed slow, burned slower. © 2026 niccocaff.
         </p>
       </footer>
     </>
