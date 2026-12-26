@@ -1,0 +1,32 @@
+/* kept quiet: tucked to the left and dimmed, a little clearer on hover */
+.table-scene {
+  display: block; width: 220px; height: auto; margin: 0 0 16px 12px;
+  position: relative; z-index: 3;
+  opacity: 0.45; filter: saturate(0.6); transition: opacity 0.4s, filter 0.4s;
+}
+.table-scene:hover, .table-scene:focus-within { opacity: 0.75; filter: none; }
+@media (min-width: 1000px) {
+  .table-scene {
+    position: fixed; left: 16px; bottom: 12px; margin: 0;
+    width: min(320px, calc((100vw - 580px) / 2));
+  }
+}
+.table-scene .cup { cursor: pointer; outline: none; }
+.table-scene .cup:hover, .table-scene .cup:focus-visible { filter: drop-shadow(0 0 5px #d09a5b); }
+
+.steam-lines path, .smoke-lines path {
+  fill: none; stroke-linecap: round; pointer-events: none;
+  stroke-dasharray: 70 50; animation: rise 4s linear infinite;
+}
+.steam-lines path { stroke: #f3ebe0; stroke-width: 7; opacity: 0.4; }
+.smoke-lines path { stroke: #b9c0c6; stroke-width: 2.2; opacity: 0.6; animation-duration: 6s; }
+.steam-lines path:nth-child(2), .smoke-lines path:nth-child(2) { animation-delay: -1.7s; }
+.steam-lines path:nth-child(3) { animation-delay: -2.9s; }
+@keyframes rise { to { stroke-dashoffset: -240; } }
+
+.ember { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { fill: #ffb347; filter: drop-shadow(0 0 6px #ff6a2a); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-lines path, .smoke-lines path, .ember { animation: none; }
+}
